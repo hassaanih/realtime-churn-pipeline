@@ -1,0 +1,33 @@
+==========================================================================================
+            Python Environment Setup
+==========================================================================================
+
+python -m venv venv
+
+venv\Scripts\activate (cmd)
+venv\Scripts\Activate.ps1 (powershell)
+
+pip install -r requirements.txt
+
+pip list
+===========================================================================================
+            Docker Setup Network and Image
+===========================================================================================
+docker compose up -d --build
+
+docker ps
+
+docker exec -it spark /opt/spark/bin/spark-submit ^
+  --conf spark.pyspark.python=python3 ^
+  /opt/spark_app/train_model.py
+
+docker exec -it spark ls /opt/models/churn_model
+
+docker exec -it spark python3 /opt/producer/producer.py
+
+docker exec -it spark /opt/spark/bin/spark-submit ^
+  --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 ^
+  --conf spark.pyspark.python=python3 ^
+  /opt/spark_app/churn_stream.py
+
+===========================================================================================

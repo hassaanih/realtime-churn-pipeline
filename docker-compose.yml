@@ -1,7 +1,7 @@
 services:
 
   zookeeper:
-    image: confluentinc/cp-zookeeper:7.5.0
+    image: confluentinc/cp-zookeeper:7.6.1
     container_name: zookeeper
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
@@ -10,7 +10,7 @@ services:
       - "2181:2181"
 
   kafka:
-    image: confluentinc/cp-kafka:7.5.0
+    image: confluentinc/cp-kafka:7.6.1
     container_name: kafka
     depends_on:
       - zookeeper
@@ -19,10 +19,29 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
+
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
-      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
-networks:
-  default:
-    name: kafka-net
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+  spark:
+    build:
+      context: ./spark
+    container_name: spark
+    depends_on:
+      - kafka
+    ports:
+      - "4040:4040"
+    volumes:
+      - D:/big-data-project/spark_app:/opt/spark_app
+      - D:/big-data-project/models:/opt/models
+      - D:/big-data-project/ivy2:/home/spark/.ivy2
+      - D:/big-data-project/producer:/opt/producer
+    command: sleep infinity
+
+volumes:
+  kafka_data:
