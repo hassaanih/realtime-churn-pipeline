@@ -5,9 +5,11 @@ __pycache__/
 .venv/
 venv/
 models/
+output/
 checkpoints/
 ivy2/
 spark-warehouse/
+.pytest_cache/
 *.log
 .vscode/
 .idea/

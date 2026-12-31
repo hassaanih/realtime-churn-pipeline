@@ -1,3 +1,4 @@
+# Paths are relative to this file, so the project works from any folder.
 services:
 
   zookeeper:
@@ -6,8 +7,6 @@ services:
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
-    ports:
-      - "2181:2181"
 
   kafka:
     image: confluentinc/cp-kafka:7.6.1
@@ -19,29 +18,43 @@ services:
     environment:
       KAFKA_BROKER_ID: 1
       KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
-
       KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092
       KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
       KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT
-
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
     volumes:
       - kafka_data:/var/lib/kafka/data
 
+  # Runs training and the streaming job (started by hand, see README).
   spark:
-    build:
-      context: ./spark
+    build: ./spark
     container_name: spark
     depends_on:
       - kafka
     ports:
       - "4040:4040"
     volumes:
-      - D:/big-data-project/spark_app:/opt/spark_app
-      - D:/big-data-project/models:/opt/models
-      - D:/big-data-project/ivy2:/home/spark/.ivy2
-      - D:/big-data-project/producer:/opt/producer
+      - ./spark_app:/opt/spark_app
+      - ./common:/opt/common
+      - ./models:/opt/models
+      - ./output:/opt/output
+      - ./ivy2:/home/spark/.ivy2
     command: sleep infinity
+
+  # Sends one synthetic customer event per second to Kafka.
+  producer:
+    build: ./spark
+    container_name: producer
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_BOOTSTRAP: kafka:9092
+      EVENTS_PER_SEC: "1"
+    volumes:
+      - ./producer:/opt/producer
+      - ./common:/opt/common
+    command: python3 /opt/producer/producer.py
+    restart: unless-stopped
 
 volumes:
   kafka_data:

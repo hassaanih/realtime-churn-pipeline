@@ -1,0 +1,5 @@
+-r requirements.txt
+# Only needed to run the tests locally (Java 17 or 21 must be installed)
+pyspark==3.5.1
+pytest
+kafka-python

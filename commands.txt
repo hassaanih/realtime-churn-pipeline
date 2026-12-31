@@ -1,33 +1,23 @@
-==========================================================================================
-            Python Environment Setup
-==========================================================================================
+Quick command reference (full explanation in README.md). Run from the project folder.
 
-python -m venv venv
-
-venv\Scripts\activate (cmd)
-venv\Scripts\Activate.ps1 (powershell)
-
-pip install -r requirements.txt
-
-pip list
-===========================================================================================
-            Docker Setup Network and Image
-===========================================================================================
+--- Start everything -------------------------------------------------------
 docker compose up -d --build
 
-docker ps
+--- 1. Train the model (prints AUC / accuracy, saves ./models and ./output) --
+docker exec -it spark /opt/spark/bin/spark-submit /opt/spark_app/train_model.py
 
-docker exec -it spark /opt/spark/bin/spark-submit ^
-  --conf spark.pyspark.python=python3 ^
-  /opt/spark_app/train_model.py
-
-docker exec -it spark ls /opt/models/churn_model
-
-docker exec -it spark python3 /opt/producer/producer.py
-
+--- 2. Score the live stream (keep this window open) -----------------------
 docker exec -it spark /opt/spark/bin/spark-submit ^
   --packages org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.1 ^
-  --conf spark.pyspark.python=python3 ^
   /opt/spark_app/churn_stream.py
 
-===========================================================================================
+--- 3. Dashboard (new terminal, on your computer) --------------------------
+python -m venv venv
+venv\Scripts\activate
+pip install -r requirements.txt
+streamlit run dashboard/app.py
+
+--- Handy ------------------------------------------------------------------
+docker logs -f producer          watch events being sent
+docker compose down              stop everything
+python -m pytest tests           run tests (needs requirements-dev.txt and Java)
