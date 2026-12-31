@@ -5,13 +5,15 @@ sends customer events to **Kafka**, **Spark Structured Streaming** scores each o
 a **Spark MLlib** model, and a **Streamlit** dashboard shows the results live. Everything
 runs locally with Docker. All data is synthetic.
 
+![Live churn dashboard](docs/screenshots/dashboard-demo.gif)
+
 ## Results
 
 The model is trained on 20,000 synthetic customers and tested on 20% it never saw:
 
 | Metric | Result | For comparison |
 |---|---|---|
-| AUC | **0.81** | 0.50 is a coin flip; 0.81 is the best possible on this data |
+| AUC | **0.82** | 0.50 is a coin flip; 0.82 is the best possible on this data |
 | Accuracy | **76%** | 66% by always guessing "stays" |
 | F1 | 0.76 | |
 
